@@ -1,0 +1,19 @@
+# Build output & packaged releases
+dist/
+release-artifacts/
+
+# Dependencies & caches
+node_modules/
+.npm/
+*.tsbuildinfo
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/*
+!.vscode/settings.json
+.idea/

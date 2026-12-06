@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FocusTab AI</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="2.5" y="4" width="14" height="10" rx="2.5" stroke="#38bdf8" stroke-width="1.8" />
+              <rect x="6.5" y="9" width="14" height="10" rx="2.5" fill="#0f172a" stroke="#818cf8" stroke-width="1.8" />
+              <circle cx="17.5" cy="6.5" r="2.5" fill="#38bdf8" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>FocusTab AI</h1>
+            <span class="brand-sub">100% Local Workspace Engine</span>
+          </div>
+        </div>
+        <div class="header-pills">
+          <span id="header-tab-count" class="pill pill-muted">0 tabs</span>
+          <span id="header-focus-pill" class="pill pill-focus hidden">
+            <span class="pulse-dot"></span>
+            <span id="header-focus-time">25:00</span>
+          </span>
+        </div>
+      </header>
+
+      <nav class="tab-nav" role="tablist" aria-label="FocusTab AI Sections">
+        <button class="nav-btn active" role="tab" aria-selected="true" data-tab="group">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <span>Smart Group</span>
+        </button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="workspaces">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h3.6l2 2H17.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <span>Workspaces</span>
+        </button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="focus">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2" />
+            <path d="M12 9v4l2.5 2.5M9.5 3h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span>Focus Timer</span>
+        </button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="export">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Export &amp; Clean</span>
+        </button>
+      </nav>
+
+      <main class="panel-container">
+        <!-- TAB 1: SMART GROUP -->
+        <section id="panel-group" class="tab-panel active" role="tabpanel">
+          <div class="glass-card action-bar">
+            <div class="action-row">
+              <button id="btn-auto-group" class="btn btn-primary">Auto-Group Window</button>
+              <button id="btn-ungroup-all" class="btn btn-ghost">Ungroup All</button>
+            </div>
+            <label class="toggle-inline">
+              <input type="checkbox" id="opt-skip-pinned" checked />
+              <span>Keep pinned tabs ungrouped</span>
+            </label>
+          </div>
+
+          <div class="section-head">
+            <h2>Live Category Preview</h2>
+            <span id="group-summary-badge" class="meta-label">0 groups</span>
+          </div>
+          <div id="category-preview-list" class="stack-list"></div>
+
+          <div class="glass-card">
+            <div class="card-head">
+              <h3>Custom Domain Rules</h3>
+              <span class="meta-label">Highest priority</span>
+            </div>
+            <form id="custom-rule-form" class="inline-form">
+              <input
+                type="text"
+                id="custom-rule-pattern"
+                placeholder="e.g. *.corp.dev or github.com/org"
+                autocomplete="off"
+                required
+              />
+              <select id="custom-rule-category" aria-label="Category"></select>
+              <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+            </form>
+            <div id="custom-rules-list" class="chip-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: WORKSPACES -->
+        <section id="panel-workspaces" class="tab-panel" role="tabpanel">
+          <form id="workspace-save-form" class="glass-card form-stack">
+            <div class="card-head">
+              <h3>Save Current Window</h3>
+              <span id="ws-live-count" class="meta-label">0 web tabs</span>
+            </div>
+            <input
+              type="text"
+              id="ws-name-input"
+              placeholder="Workspace name (e.g. Q2 Research Sprint)"
+              autocomplete="off"
+              required
+            />
+            <div class="inline-form">
+              <input
+                type="text"
+                id="ws-tags-input"
+                placeholder="Tags: ai, backend, sprint"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary btn-sm">Save</button>
+            </div>
+          </form>
+
+          <div class="search-row">
+            <input
+              type="search"
+              id="ws-search-input"
+              placeholder="Search workspaces, tags, or tab titles..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="workspace-diff-banner" class="glass-card diff-card hidden"></div>
+          <div id="workspaces-list" class="stack-list"></div>
+        </section>
+
+        <!-- TAB 3: FOCUS TIMER -->
+        <section id="panel-focus" class="tab-panel" role="tabpanel">
+          <div class="glass-card timer-card">
+            <div class="timer-ring-wrap">
+              <svg class="timer-ring" width="144" height="144" viewBox="0 0 144 144">
+                <circle class="ring-track" cx="72" cy="72" r="62" />
+                <circle id="timer-ring-progress" class="ring-progress" cx="72" cy="72" r="62" />
+              </svg>
+              <div class="timer-center">
+                <div id="timer-display" class="timer-digits">25:00</div>
+                <div id="timer-status-text" class="timer-status">Ready to focus</div>
+              </div>
+            </div>
+
+            <div class="preset-row" id="focus-presets">
+              <button type="button" class="preset-btn" data-minutes="15">15m</button>
+              <button type="button" class="preset-btn active" data-minutes="25">25m</button>
+              <button type="button" class="preset-btn" data-minutes="50">50m</button>
+              <button type="button" class="preset-btn" data-minutes="90">90m</button>
+              <input
+                type="number"
+                id="focus-custom-minutes"
+                min="1"
+                max="240"
+                value="25"
+                title="Custom minutes (1-240)"
+                aria-label="Custom focus minutes"
+              />
+            </div>
+
+            <input
+              type="text"
+              id="focus-label-input"
+              class="focus-label-input"
+              placeholder="Session goal (e.g. Ship MV3 service worker)"
+              value="Deep Work"
+            />
+
+            <div class="timer-actions">
+              <button id="btn-focus-start" class="btn btn-primary">Start Focus</button>
+              <button id="btn-focus-pause" class="btn btn-secondary hidden">Pause</button>
+              <button id="btn-focus-resume" class="btn btn-primary hidden">Resume</button>
+              <button id="btn-focus-stop" class="btn btn-danger hidden">Stop</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span id="stat-streak" class="stat-value">0d</span>
+              <span class="stat-label">Streak</span>
+            </div>
+            <div class="stat-box">
+              <span id="stat-minutes" class="stat-value">0m</span>
+              <span class="stat-label">Focused</span>
+            </div>
+            <div class="stat-box">
+              <span id="stat-sessions" class="stat-value">0</span>
+              <span class="stat-label">Sessions</span>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-head">
+              <h3>Distraction Blocklist</h3>
+              <span id="blocklist-count" class="meta-label">0 domains</span>
+            </div>
+            <form id="blocklist-form" class="inline-form">
+              <input
+                type="text"
+                id="blocklist-input"
+                placeholder="Add domain (e.g. reddit.com)"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" class="btn btn-secondary btn-sm">Block</button>
+            </form>
+            <div id="blocklist-chips" class="chip-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: EXPORT & CLEAN -->
+        <section id="panel-export" class="tab-panel" role="tabpanel">
+          <div class="glass-card cleanup-card">
+            <div class="card-head">
+              <h3>Duplicate Tab Finder</h3>
+              <span id="dup-count-badge" class="pill pill-muted">0 found</span>
+            </div>
+            <p class="helper-copy">
+              Matches exact duplicates and canonical equivalents (ignores tracking params &amp; trailing slashes).
+            </p>
+            <div id="dup-preview-list" class="mini-list"></div>
+            <button id="btn-close-dupes" class="btn btn-secondary btn-full" disabled>
+              Close Duplicate Tabs
+            </button>
+          </div>
+
+          <div class="glass-card cleanup-card">
+            <div class="card-head">
+              <h3>Tracking Param Cleaner</h3>
+              <span id="tracker-count-badge" class="pill pill-muted">0 dirty</span>
+            </div>
+            <p class="helper-copy">
+              Strips <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>, <code>si</code>, and 30+ click trackers from open tabs.
+            </p>
+            <button id="btn-clean-trackers" class="btn btn-secondary btn-full" disabled>
+              Clean Tracking URLs
+            </button>
+          </div>
+
+          <div class="glass-card export-card">
+            <div class="card-head">
+              <h3>Obsidian / Notion Exporter</h3>
+              <select id="export-format-select" class="compact-select" aria-label="Export format">
+                <option value="markdown">Markdown (.md)</option>
+                <option value="json">JSON Backup (.json)</option>
+                <option value="urls">Plain URLs (.txt)</option>
+              </select>
+            </div>
+            <div class="checkbox-row" id="md-export-options">
+              <label class="toggle-inline">
+                <input type="checkbox" id="opt-md-frontmatter" checked />
+                <span>YAML frontmatter</span>
+              </label>
+              <label class="toggle-inline">
+                <input type="checkbox" id="opt-md-grouped" checked />
+                <span>Group by category</span>
+              </label>
+              <label class="toggle-inline">
+                <input type="checkbox" id="opt-md-checkboxes" />
+                <span>Task checkboxes</span>
+              </label>
+            </div>
+            <pre id="export-preview" class="code-preview"></pre>
+            <div class="action-row">
+              <button id="btn-copy-export" class="btn btn-primary">Copy to Clipboard</button>
+              <button id="btn-download-export" class="btn btn-ghost">Download File</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>

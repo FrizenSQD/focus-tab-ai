@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "FocusTab AI — Local Tab & Focus Workspace",
+  "short_name": "FocusTab AI",
+  "version": "1.0.0",
+  "description": "Local-first tab workspace manager, smart domain/topic auto-grouper, duplicate & tracker cleaner, Obsidian/Notion Markdown exporter, and Focus Pomodoro blocker.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "storage",
+    "alarms",
+    "declarativeNetRequest"
+  ],
+  "action": {
+    "default_title": "FocusTab AI",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}

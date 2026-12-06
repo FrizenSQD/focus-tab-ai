@@ -1,0 +1,27 @@
+{
+  "name": "focus-tab-ai",
+  "version": "1.0.0",
+  "description": "Local-first Chrome/Edge/Brave MV3 browser extension for smart tab auto-grouping, workspaces, duplicate & tracker cleanup, Obsidian/Notion Markdown export, and Focus Pomodoro site blocking.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.ts",
+    "verify": "node scripts/build.mjs && node --test tests/*.test.ts"
+  },
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "tab-manager",
+    "pomodoro",
+    "obsidian",
+    "notion",
+    "typescript",
+    "local-first"
+  ],
+  "author": "Timur Tugarin <frizin.sqd@mail.ru>",
+  "license": "MIT"
+}
