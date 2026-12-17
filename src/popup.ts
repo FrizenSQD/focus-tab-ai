@@ -637,7 +637,7 @@ function renderExportAndCleanPanel(): void {
 
   const dupList = byId<HTMLDivElement>('dup-preview-list');
   dupList.innerHTML = '';
-  for (const group of dupReport.groups.slice(0, 5)) {
+  for (const group of dupReport.groups) {
     const item = document.createElement('div');
     item.className = 'mini-item';
     item.textContent = `[${group.matchType}] ×${group.duplicates.length + 1} ${group.canonicalUrl}`;

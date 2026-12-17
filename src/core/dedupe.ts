@@ -135,7 +135,7 @@ export function normalizeUrl(
 ): NormalizedUrlResult {
   const {
     stripTrackingParams = true,
-    stripHash = true,
+    stripHash = false,
     stripTrailingSlash = true,
     lowercaseHost = true,
     sortQueryParams = true,

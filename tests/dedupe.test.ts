@@ -22,7 +22,7 @@ describe('dedupe: URL normalization, tracker stripping, and duplicate detection'
   });
 
   it('canonicalizes host case, www prefix, default ports, trailing slashes, and query order', () => {
-    const a = normalizeUrl('HTTPS://WWW.Example.COM:443/docs/api/?b=2&a=1#intro');
+    const a = normalizeUrl('HTTPS://WWW.Example.COM:443/docs/api/?b=2&a=1#intro', { stripHash: true });
     const b = normalizeUrl('https://example.com/docs/api?a=1&b=2');
     assert.equal(a.normalizedUrl, 'https://example.com/docs/api?a=1&b=2');
     assert.equal(a.normalizedUrl, b.normalizedUrl);
@@ -32,12 +32,29 @@ describe('dedupe: URL normalization, tracker stripping, and duplicate detection'
     assert.equal(rootA.normalizedUrl, rootB.normalizedUrl);
   });
 
-  it('preserves SPA hash routes while stripping regular document anchors', () => {
+  it('preserves hash fragments by default and only strips non-SPA anchors when stripHash is true', () => {
     const spa = normalizeUrl('https://app.example.com/#/projects/42?utm_source=x');
     assert.equal(spa.normalizedUrl, 'https://app.example.com#/projects/42?utm_source=x');
 
-    const anchor = normalizeUrl('https://docs.example.com/guide#installation');
-    assert.equal(anchor.normalizedUrl, 'https://docs.example.com/guide');
+    const anchorDefault = normalizeUrl('https://docs.example.com/guide#installation');
+    assert.equal(anchorDefault.normalizedUrl, 'https://docs.example.com/guide#installation');
+
+    const anchorStripped = normalizeUrl('https://docs.example.com/guide#installation', { stripHash: true });
+    assert.equal(anchorStripped.normalizedUrl, 'https://docs.example.com/guide');
+  });
+
+  it('does not treat tabs with different hash fragments (#inbox vs #drafts) as duplicates by default', () => {
+    const tabs: TabItem[] = [
+      { id: 1, index: 0, title: 'Mail - Inbox', url: 'https://mail.example.com/app#inbox' },
+      { id: 2, index: 1, title: 'Mail - Drafts', url: 'https://mail.example.com/app#drafts' },
+      { id: 3, index: 2, title: 'Mail - Inbox (dup)', url: 'https://mail.example.com/app#inbox' },
+    ];
+
+    const report = findDuplicateTabs(tabs);
+    assert.equal(report.totalDuplicates, 1);
+    assert.equal(report.groups.length, 1);
+    assert.equal(report.groups[0].canonicalUrl, 'https://mail.example.com/app#inbox');
+    assert.deepEqual(report.duplicateTabIds, [3]);
   });
 
   it('cleanTrackingUrl removes trackers without altering www, hash, or param order', () => {
